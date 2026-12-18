@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room to Swing golf simulator site</title>
+<meta name="claude:search" content="A draft website for planning a home golf simulator, built around a room fit calculator. It has a home page, the calculator, guides on space needs, low ceilings, one-car garages, budgets under $3,000 and radar versus camera launch monitors, plus about, contact, privacy and affiliate disclosure pages. Deep green and flag yellow, like a golf retailer or buying guide site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1711);--ink:light-dark(#10201a,#e9f2ec);--mute:light-dark(#4d5e57,#a6b8ae);
+--green:light-dark(#0f4a33,#0f3a28);--onG:#f3faf5;--turf:light-dark(#2f8a52,#58b97c);--flag:#ffd23f;
+--card:light-dark(#f2f6f3,#13241b);--line:light-dark(#d6e0da,#244033);--bad:light-dark(#c2361f,#ff7a63);--warn:light-dark(#a66a00,#ffc04d);--ok:light-dark(#1f7a44,#6fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3.2vw,32px);font-weight:800;margin-bottom:6px}
+h3{font-size:18px;font-weight:600}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--green);color:var(--onG)}
+.top p.lede{max-width:60ch;margin:10px 0 0;opacity:.9}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+form{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px;display:grid;gap:14px}
+.spaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.spaces input{position:absolute;opacity:0;pointer-events:none}
+.spaces label{display:grid;place-items:center;gap:2px;min-height:64px;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,.08);cursor:pointer;font-size:14px;font-weight:600;text-align:center}
+.spaces svg{width:26px;height:26px}
+.spaces input:checked+label{background:var(--flag);color:#10201a}
+.spaces input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{display:grid;gap:4px;font-size:14px;font-weight:500}
+.f span small{font-weight:400;opacity:.75}
+input[type=number],select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#fff;color:#10201a}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.unit{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}
+.unit button,.presets button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;cursor:pointer}
+.unit button[aria-pressed=true]{background:#fff;color:#10201a}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button:hover{background:rgba(255,255,255,.12)}
+.hide{display:none!important}
+.stage{display:grid;gap:14px}
+.verdict{background:var(--flag);color:#10201a;border-radius:14px;padding:16px 18px}
+.verdict h2{font-size:clamp(24px,3.4vw,34px);margin:0}
+.verdict p{margin:6px 0 0}
+.verdict.bad{background:#ff8a73}
+.verdict.mid{background:#ffe9a3}
+.draw{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media(max-width:520px){.draw{grid-template-columns:minmax(0,1fr)}}
+.pane{background:rgba(255,255,255,.06);border-radius:14px;padding:10px}
+.pane b{display:block;font-size:13px;font-weight:600;opacity:.8;margin:0 0 4px 4px}
+.pane svg{display:block;width:100%;height:auto}
+.checks{display:grid;gap:12px;margin-top:18px}
+.chk{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:600px){.chk{grid-template-columns:minmax(0,1fr)}}
+.chk h3{display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.bar{position:relative;height:14px;background:var(--card);border-radius:7px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:7px}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.chk p{margin:4px 0 0;color:var(--mute);font-size:15px;grid-column:2}
+@media(max-width:600px){.chk p{grid-column:1}}
+.sub{color:var(--mute);max-width:70ch;margin:0 0 16px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.tools select{max-width:220px;border-color:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}
+.card .price{font-family:Archivo,Inter,sans-serif;font-size:26px;font-weight:800}
+.card ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.tag.good{border-color:var(--ok);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--green);color:var(--onG);text-decoration:none;font-weight:600;margin-top:4px}
+.card.no{opacity:.62}
+.card.no .btn{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.why{font-size:14px;color:var(--bad);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 28px}
+.tips p{margin:4px 0 0;color:var(--mute)}
+.foot{background:var(--green);color:var(--onG);font-size:14px}
+.foot a{color:inherit}
+.empty{color:var(--mute);padding:12px 0}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+a{color:var(--turf)}
+.nav{position:sticky;top:0;z-index:5;background:var(--green);color:var(--onG);border-bottom:1px solid rgba(255,255,255,.12);padding-block:0}
+.nav .in{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;min-height:60px}
+.brand{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font:800 20px/1 Archivo,Inter,sans-serif;margin-right:auto}
+.brand svg{width:28px;height:28px}
+.nav nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav nav a{color:inherit;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.nav nav a[aria-current=page]{background:rgba(255,255,255,.14)}
+.nav nav a.cta{background:var(--flag);color:#10201a}
+@media(min-width:900px){.nav{position:sticky}}
+@media(max-width:899px){.nav{position:static}}
+.view{display:none}.view.on{display:block}
+.hero2{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero2{grid-template-columns:minmax(0,1fr)}}
+.hero2 p.lede{font-size:18px;max-width:52ch;margin:14px 0 22px;opacity:.92}
+.btn.y{background:var(--flag);color:#10201a}
+.btn.o{background:transparent;border:1px solid rgba(255,255,255,.45);color:inherit}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.art svg{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 28px}
+.stats b{display:block;font:800 clamp(30px,4vw,42px)/1 Archivo,Inter,sans-serif;color:var(--turf)}
+.stats span{color:var(--mute)}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.gcard{background:var(--card);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:grid;gap:8px;align-content:start;border:1px solid transparent}
+.gcard:hover{border-color:var(--turf)}
+.gcard small{color:var(--turf);font-weight:600;font-size:13px}
+.gcard p{margin:0;color:var(--mute);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 28px;counter-reset:s}
+.steps div{border-top:3px solid var(--flag);padding-top:10px}
+.steps p{margin:4px 0 0;color:var(--mute)}
+article.doc{max-width:760px}
+.doc h1{margin-bottom:12px}
+.doc h2{margin:34px 0 8px}
+.doc h3{margin:20px 0 4px}
+.doc p,.doc li{font-size:17px}
+.doc .ans{font-size:19px;border-left:4px solid var(--flag);padding:4px 0 4px 16px;margin:16px 0 24px}
+.crumb{font-size:14px;margin:0 0 10px}.crumb a{color:inherit;opacity:.85}
+.top .crumb a{color:var(--onG)}
+.meta{font-size:14px;color:var(--mute)}
+.top .meta{color:var(--onG);opacity:.8}
+.rows{display:grid;gap:8px;margin:14px 0}
+.r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,5.5em);gap:10px;align-items:center;font-size:15px}
+.r .b{height:22px;background:var(--card);border-radius:6px;overflow:hidden}
+.r .b i{display:block;height:100%;background:var(--turf);border-radius:6px}
+.r .b i.y{background:var(--flag)}
+.r em{font-style:normal;font-weight:600;text-align:right}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.callout{background:var(--card);border-radius:14px;padding:18px;margin:26px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.callout p{margin:0;max-width:46ch}
+.disc{font-size:14px;color:var(--mute);background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 20px}
+.draft{font-size:14px;border:1px dashed var(--warn);color:var(--ink);border-radius:10px;padding:10px 14px;margin:16px 0}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:14px 0}
+.cform{display:grid;gap:12px;max-width:560px;background:var(--card);border:1px solid var(--line)}
+.cform input,.cform textarea{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cform textarea{min-height:140px}
+.cform button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--green);color:var(--onG);cursor:pointer;justify-self:start}
+#cmsg{margin:0;font-weight:600}
+.foot2{background:var(--green);color:var(--onG);font-size:15px}
+.foot2 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:18px 28px}
+.foot2 h3{font-size:15px;margin-bottom:8px;opacity:.8}
+.foot2 a{color:inherit;display:block;padding:4px 0;text-decoration:none}
+.foot2 a:hover{text-decoration:underline}
+.foot2 .fine{opacity:.8;font-size:14px;margin:22px 0 0;max-width:80ch}
+.top a.btn{color:#10201a}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+.top a.btn.o{color:var(--onG)}
+.gcard{background:var(--bg);border-color:var(--line)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band nav">
+<div class="in">
+<a class="brand" href="#home"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="2" y="5" width="24" height="18" rx="2" stroke="#ffd23f" stroke-width="2"/><path d="M9 23V12l7 3-7 3" stroke="#f3faf5" stroke-width="2" stroke-linejoin="round"/><circle cx="19" cy="20" r="1.8" fill="#f3faf5"/></svg>Room to Swing</a>
+<nav aria-label="Main">
+<a href="#guides" data-nav="guides">Guides</a>
+<a href="#about" data-nav="about">About</a>
+<a href="#contact" data-nav="contact">Contact</a>
+<a href="#calculator" data-nav="calculator" class="cta">Room fit calculator</a>
+</nav>
+</div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+<div class="band top">
+<div class="in hero2">
+<div>
+<h1>Plan a golf simulator that fits your room</h1>
+<p class="lede">Enter your ceiling, width and depth. See whether a full driver swing fits, which launch monitors work at your depth, and what size screen and enclosure to buy.</p>
+<div class="acts"><a class="btn y" href="#calculator">Check my room</a><a class="btn o" href="#space-needed">How much space you need</a></div>
+</div>
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 440 320">
+<rect x="10" y="20" width="420" height="270" rx="6" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+<line x1="10" y1="40" x2="430" y2="40" stroke="#ffd23f" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="420" y="34" font-size="13" fill="#ffd23f" text-anchor="end" font-family="Inter,sans-serif">Ceiling 10 ft</text>
+<rect x="30" y="58" width="22" height="232" fill="#f3faf5" opacity=".92"/>
+<rect x="52" y="58" width="150" height="232" fill="#3fa565" opacity=".28"/>
+<text x="41" y="180" font-size="13" fill="#10201a" font-family="Inter,sans-serif" transform="rotate(-90 41 180)" text-anchor="middle">Impact screen</text>
+<rect x="10" y="290" width="420" height="18" fill="#3fa565" opacity=".7"/>
+<path d="M 210 270 A 92 92 0 1 1 330 250" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="7 6"/>
+<circle cx="268" cy="114" r="11" fill="#f3faf5"/>
+<path d="M268 126 L268 210 M268 210 L252 288 M268 210 L284 288 M268 150 L240 132" stroke="#f3faf5" stroke-width="7" stroke-linecap="round" fill="none"/>
+<line x1="240" y1="132" x2="256" y2="54" stroke="#f3faf5" stroke-width="3"/>
+<circle cx="214" cy="284" r="5" fill="#fff"/>
+<rect x="190" y="272" width="16" height="14" rx="2" fill="#ffd23f"/>
+<text x="160" y="282" font-size="12" fill="#f3faf5" text-anchor="middle" font-family="Inter,sans-serif">Camera</text>
+<rect x="380" y="268" width="18" height="16" rx="2" fill="#ffd23f" opacity=".55"/>
+<text x="389" y="262" font-size="12" fill="#f3faf5" text-anchor="middle" font-family="Inter,sans-serif">Radar</text>
+<line x1="30" y1="306" x2="398" y2="306" stroke="#f3faf5" stroke-width="1"/>
+<text x="214" y="302" font-size="12" fill="#10201a" text-anchor="middle" font-family="Inter,sans-serif">Depth from screen</text>
+</svg>
+</div>
+</div>
+</div>
+
+<div class="band">
+<div class="in">
+<h2>Three measurements decide everything</h2>
+<p class="sub">Most setups fail on one number. Measure these before you shop.</p>
+<div class="steps">
+<div><h3>Ceiling: about 9 to 10 ft</h3><p>A 6 ft golfer needs about 9′ 4″ for a driver and 8′ 6″ for irons. Measure to the lowest beam, duct or door track in the swing area.</p></div>
+<div><h3>Width: 10 to 14 ft</h3><p>10 ft works for one-handed play with the tee off centre. 12 ft lets it sit in the middle, and 14 ft suits lefties and righties sharing.</p></div>
+<div><h3>Depth: 10 to 21 ft</h3><p>Camera units beside the ball work from about 10 ft. Radar units behind the golfer want 16 to 21 ft because they track ball flight.</p></div>
+</div>
+</div>
+</div>
+
+<div class="band" style="background:var(--card)">
+<div class="in">
+<h2>Guides by space and budget</h2>
+<p class="sub">Each one starts with the answer and ends with the numbers to check in the calculator.</p>
+<div class="gcards" id="homeGuides"></div>
+</div>
+</div>
+
+<div class="band">
+<div class="in">
+<h2>Independent, and paid only by retailers</h2>
+<p class="sub" style="margin-bottom:0">Room to Swing does not sell equipment. Some links earn a commission from the retailer when you buy, at no extra cost to you, and that never changes which product the calculator says will fit. <a href="#disclosure">Read the affiliate disclosure</a>.</p>
+</div>
+</div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="view" id="v-calculator">
+
+<header class="band top">
+<div class="in">
+<h1>Will a golf simulator fit?</h1>
+<p class="lede">Pick your space, enter the room, and see what fits: the full swing, the screen, and the launch monitors that work at your depth.</p>
+<div class="hero">
+<form id="f" autocomplete="off">
+<div class="spaces" role="radiogroup" aria-label="Space type">
+<input type="radio" name="space" id="sp-garage" value="garage" checked><label for="sp-garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-6 9 6v10H3z"/><path d="M6 20v-8h12v8M6 15h12M6 18h12"/></svg>Garage</label>
+<input type="radio" name="space" id="sp-room" value="room"><label for="sp-room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M14 20v-9h5v9"/><circle cx="17.5" cy="15.5" r=".6" fill="currentColor"/></svg>Spare room</label>
+<input type="radio" name="space" id="sp-base" value="basement"><label for="sp-base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9h20M4 9v11h16V9"/><path d="M8 20v-4h3v-3h3v-3"/></svg>Basement</label>
+<input type="radio" name="space" id="sp-out" value="outdoor"><label for="sp-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="17" cy="6" r="3"/><path d="M7 21V5l7 3-7 3"/><path d="M2 21h20"/></svg>Outdoor</label>
+</div>
+<div class="unit"><span>Units</span><button type="button" id="u-ft" aria-pressed="true">Feet</button><button type="button" id="u-m" aria-pressed="false">Metres</button></div>
+<div class="row">
+<label class="f" id="ceilWrap"><span>Ceiling <small class="u">ft</small></span><input type="number" id="ceil" inputmode="decimal" step="0.1" min="0" value="10"></label>
+<label class="f"><span>Width <small class="u">ft</small></span><input type="number" id="wid" inputmode="decimal" step="0.1" min="0" value="12"></label>
+<label class="f"><span>Depth <small class="u">ft</small></span><input type="number" id="dep" inputmode="decimal" step="0.1" min="0" value="20"></label>
+</div>
+<label class="f" id="lowWrap"><span id="lowLbl">Lowest door track, opener or beam in the swing area <small class="u">ft</small> <small>(optional)</small></span><input type="number" id="low" inputmode="decimal" step="0.1" min="0" placeholder="Leave blank if none"></label>
+<label class="f hide" id="skyWrap"><span>Overhead</span><select id="sky"><option value="open">Open sky</option><option value="covered">Covered patio or pergola</option></select></label>
+<div class="row2">
+<label class="f"><span>Tallest golfer</span><select id="ht"></select></label>
+<label class="f"><span>Who swings</span><select id="hand"><option value="r">Right-handed only</option><option value="l">Left-handed only</option><option value="b">Both lefties and righties</option></select></label>
+</div>
+<div class="presets" aria-label="Examples"><button type="button" data-p="garage,9.5,11,20">One-car garage</button><button type="button" data-p="garage,10,20,22">Two-car garage</button><button type="button" data-p="room,8,11,13">Spare bedroom</button><button type="button" data-p="basement,8.5,14,18">Low basement</button></div>
+</form>
+<div class="stage">
+<div class="verdict" id="verdict" aria-live="polite"><h2 id="vt"></h2><p id="vp"></p></div>
+<div class="draw">
+<div class="pane"><b>Floor plan, from above</b><svg id="plan" role="img" aria-label="Floor plan of the room with hitting area"></svg></div>
+<div class="pane"><b>Side view, driver swing</b><svg id="side" role="img" aria-label="Side view of the swing against the ceiling"></svg></div>
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<section class="band">
+<div class="in">
+<h2>How your room measures up</h2>
+<p class="sub">Each bar is your measurement. The dark tick is the least that works, and the bar turns green once you pass the comfortable size.</p>
+<div class="checks" id="checks"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--card)">
+<div class="in">
+<h2>Launch monitors for this room</h2>
+<p class="sub">Radar units sit behind you and need the most depth. Camera units sit beside the ball and fit short rooms. Overhead units mount on the ceiling and work for lefties and righties without moving.</p>
+<div class="tools">
+<label class="f" style="font-weight:500"><span>Budget</span><select id="bud"><option value="0">Any price</option><option value="1000">Under $1,000</option><option value="3000">Under $3,000</option><option value="6000">Under $6,000</option></select></label>
+<label class="f" style="font-weight:500"><span>Show</span><select id="show"><option value="fit">Only ones that fit</option><option value="all">Also near misses</option></select></label>
+</div>
+<div class="grid" id="lms"></div>
+<p class="note">Space needs and starting prices are from retailer listings checked in December 2026 and change often, so confirm with the maker before buying.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="in">
+<h2>Screen, enclosure and net</h2>
+<p class="sub">Sized to your width and ceiling. A full enclosure needs about a foot of clearance on each side and above.</p>
+<div class="grid" id="encs"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--card)">
+<div class="in">
+<h2 id="tipsH">Before you buy</h2>
+<div class="tips" id="tips"></div>
+</div>
+</section>
+
+
+</section>
+
+<!-- GUIDES INDEX -->
+<section class="view" id="v-guides">
+<div class="band top"><div class="in">
+<h1>Home golf simulator guides</h1>
+<p class="lede">Plain answers for the room you actually have, sized with the same rules as the calculator.</p>
+</div></div>
+<div class="band"><div class="in"><div class="gcards" id="allGuides"></div></div></div>
+</section>
+
+<!-- GUIDE: SPACE NEEDED -->
+<section class="view" id="v-space-needed">
+<div class="band top"><div class="in">
+<p class="crumb"><a href="#guides">Guides</a></p>
+<h1>How much space do you need for a golf simulator?</h1>
+<p class="meta">Updated December 2026</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p class="disc">This page contains affiliate links. If you buy through them, this site may earn a commission at no extra cost to you. <a href="#disclosure">Disclosure</a>.</p>
+<p class="ans">Plan on a ceiling of about 9 to 10 ft, a width of 10 to 14 ft, and a depth of 10 to 21 ft. The ceiling depends on the tallest golfer, the width on whether lefties and righties share the tee, and the depth on the type of launch monitor.</p>
+
+<h2>Ceiling height sets the driver</h2>
+<p>A driver swing peaks above the golfer’s head. The calculator uses the golfer’s height plus about 40 inches as the least that works, and plus 46 inches to swing freely, with 9 ft as the floor. Irons need less, around the golfer’s height plus 30 inches, and never under about 8′ 6″.</p>
+<div class="rows" aria-label="Ceiling needed for a driver by golfer height">
+<div class="r"><span>5′ 4″ golfer</span><div class="b"><i style="width:90%"></i></div><em>9′ 0″</em></div>
+<div class="r"><span>5′ 8″ golfer</span><div class="b"><i style="width:90%"></i></div><em>9′ 0″</em></div>
+<div class="r"><span>6′ 0″ golfer</span><div class="b"><i style="width:93.3%"></i></div><em>9′ 4″</em></div>
+<div class="r"><span>6′ 4″ golfer</span><div class="b"><i style="width:96.7%"></i></div><em>9′ 8″</em></div>
+</div>
+<p class="meta">Least ceiling for a full driver swing. Bars run from 0 to 10 ft.</p>
+<p>Measure to the lowest thing in the swing area, not the flat ceiling. In a garage that is usually the door track or opener. In a basement it is a duct, beam or pipe.</p>
+
+<h2>Width depends on who swings</h2>
+<table class="stack"><thead><tr><th>Who swings</th><th>Least width</th><th>Comfortable</th></tr></thead><tbody>
+<tr><td>Right-handed only or left-handed only</td><td>10 ft, tee off centre</td><td>12 ft, tee centred</td></tr>
+<tr><td>Lefties and righties sharing</td><td>12 ft, centred tee</td><td>14 ft</td></tr>
+</tbody></table>
+<p>The open side of the swing needs the room. A right-hander can stand closer to the left wall, so the tee moves toward it. If a left-handed golfer also plays, the tee has to move to the centre, and the room needs to be wider.</p>
+
+<h2>Depth depends on the launch monitor</h2>
+<div class="rows" aria-label="Depth needed by launch monitor">
+<div class="r"><span>Camera units</span><div class="b"><i class="y" style="width:47.6%"></i></div><em>10 ft</em></div>
+<div class="r"><span>Overhead units</span><div class="b"><i class="y" style="width:66.7%"></i></div><em>14 ft</em></div>
+<div class="r"><span>Rapsodo MLM2PRO</span><div class="b"><i class="y" style="width:69%"></i></div><em>14′ 6″</em></div>
+<div class="r"><span>Most radar units</span><div class="b"><i class="y" style="width:100%"></i></div><em>16 to 21 ft</em></div>
+</div>
+<p class="meta">Depth from the screen to the back wall. Figures from retailer space guides, December 2026.</p>
+<p>Camera units such as SkyTrak+, Square Golf and the Foresight GC3 sit beside the ball and read it at impact, so the golfer can stand about 10 ft from the screen. Radar units such as the Garmin Approach R10 sit behind the golfer and need to see the ball fly before it hits the screen.</p>
+
+<div class="callout"><p><b>Check your own room.</b> The calculator draws your floor plan and side view and lists the launch monitors that fit.</p><a class="btn" href="#calculator">Open the calculator</a></div>
+
+<h2>Sources</h2>
+<ul><li><a href="https://www.playbetter.com/blogs/golf-simulator-space/compare-golf-launch-monitors-by-space-requirements" rel="noopener">PlayBetter: launch monitors by space requirements</a></li><li><a href="https://shopindoorgolf.com/pages/how-much-space-do-you-need-for-a-golf-simulator-setup" rel="noopener">Shop Indoor Golf: how much space you need</a></li></ul>
+</article></div>
+</section>
+
+<!-- GUIDE: 8 FT CEILING -->
+<section class="view" id="v-low-ceiling">
+<div class="band top"><div class="in">
+<p class="crumb"><a href="#guides">Guides</a></p>
+<h1>Golf simulator for an 8 ft ceiling</h1>
+<p class="meta">Updated December 2026</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p class="disc">This page contains affiliate links. If you buy through them, this site may earn a commission at no extra cost to you. <a href="#disclosure">Disclosure</a>.</p>
+<p class="ans">An 8 ft ceiling is too low for a full driver swing for almost any adult, and tight even for full irons. It still works well for putting, chipping, half swings and wedges, and a camera launch monitor on the floor fits fine.</p>
+
+<h2>What an 8 ft ceiling allows</h2>
+<table class="stack"><thead><tr><th>Shot</th><th>At 8 ft</th><th>Why</th></tr></thead><tbody>
+<tr><td>Putting</td><td>Yes</td><td>No overhead swing at all.</td></tr>
+<tr><td>Chips and pitches</td><td>Yes</td><td>The club stays below shoulder height.</td></tr>
+<tr><td>Half and three-quarter wedges</td><td>Usually</td><td>Shorter golfers can make a controlled swing; taller ones should test with a slow practice swing.</td></tr>
+<tr><td>Full irons</td><td>Tight</td><td>Full irons need about 8′ 6″, and more for golfers over 6 ft.</td></tr>
+<tr><td>Driver</td><td>No</td><td>A driver needs about 9 ft, and 9′ 4″ for a 6 ft golfer.</td></tr>
+</tbody></table>
+
+<h2>Five ways to gain room</h2>
+<div class="steps">
+<div><h3>Hit where it is highest</h3><p>Ceilings are rarely flat. Put the tee under the highest part, between joists or away from ducts.</p></div>
+<div><h3>Open the joist bay</h3><p>Removing drywall in the bay where the club passes can gain 6 to 10 inches. Check with a builder first.</p></div>
+<div><h3>Swap the light fixture</h3><p>Fans and hanging lights sit in the swing arc. Flush or recessed lights give the inches back.</p></div>
+<div><h3>Use a camera unit</h3><p>Camera units sit on the floor beside the ball. Ceiling-mount units need about 9′ 6″, so skip them here.</p></div>
+<div><h3>Choose a thin mat</h3><p>A thick hitting mat on a pad raises the golfer by an inch or two. Measure ceiling height from the top of the mat.</p></div>
+</div>
+
+<h2>Gear that suits a low room</h2>
+<div class="picks" id="picksLow"></div>
+<p class="meta">Prices are starting prices from retailer listings checked in December 2026 and change often.</p>
+
+<div class="callout"><p><b>Enter your exact height.</b> Pick the tallest golfer and the lowest beam, and the calculator shows how close a driver comes.</p><a class="btn" href="#calculator">Check my ceiling</a></div>
+</article></div>
+</section>
+
+<!-- GUIDE: ONE-CAR GARAGE -->
+<section class="view" id="v-one-car-garage">
+<div class="band top"><div class="in">
+<p class="crumb"><a href="#guides">Guides</a></p>
+<h1>Golf simulator in a one-car garage</h1>
+<p class="meta">Updated December 2026</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p class="disc">This page contains affiliate links. If you buy through them, this site may earn a commission at no extra cost to you. <a href="#disclosure">Disclosure</a>.</p>
+<p class="ans">A typical one-car garage, about 11 ft wide and 20 ft deep, fits a full simulator for one-handed play if the ceiling clears about 9 ft under the door track. The width is too narrow to centre the tee for lefties and righties, and the car has to park outside or share the bay with a retractable screen.</p>
+
+<h2>How a one-car bay measures up</h2>
+<table class="stack"><thead><tr><th>Measurement</th><th>Typical one-car garage</th><th>What it needs</th><th>Result</th></tr></thead><tbody>
+<tr><td>Width</td><td>10 to 12 ft</td><td>10 ft one-handed, 12 ft centred</td><td>Fits one-handed</td></tr>
+<tr><td>Depth</td><td>20 to 22 ft</td><td>10 ft camera, up to 21 ft radar</td><td>Fits most units</td></tr>
+<tr><td>Ceiling</td><td>8 to 10 ft, less under the door</td><td>About 9 to 10 ft for a driver</td><td>Measure the door track</td></tr>
+</tbody></table>
+
+<h2>The garage door is the real ceiling</h2>
+<p>A roll-up door runs on tracks near the ceiling, and the opener hangs lower still. When the door is open, the door panels sit right above the hitting area. Measure from the floor to the lowest track or opener where the club swings, and enter that as the ceiling in the calculator.</p>
+<p>If the tracks are too low, a high-lift track conversion or a wall-mount (jackshaft) opener can move them up. That is a job for a garage door installer.</p>
+
+<h2>Sharing the bay with a car</h2>
+<div class="steps">
+<div><h3>Retractable screen</h3><p>A screen on a roll-up frame lifts out of the way so the car can park. Leave the mat on rails or roll it up.</p></div>
+<div><h3>Portable launch monitor</h3><p>A unit that sits on the floor can be put away each night. Ceiling-mount units stay put but need a higher ceiling.</p></div>
+<div><h3>Plan for the weather</h3><p>Uninsulated garages get cold and hot. Screens and electronics are happiest between about 40 and 95 °F.</p></div>
+</div>
+
+<h2>Launch monitors that fit a one-car garage</h2>
+<p>With 20 ft of depth, camera units and most radar units fit. The Garmin Approach R10 and FlightScope Mevo Gen2 want about 21 ft, so a 20 ft bay is just short for them indoors.</p>
+<div class="picks" id="picksGarage"></div>
+<p class="meta">Prices are starting prices from retailer listings checked in December 2026 and change often.</p>
+
+<div class="callout"><p><b>Try the one-car preset.</b> The calculator loads a 9′ 6″ by 11 ft by 20 ft garage, then you change it to yours.</p><a class="btn" href="#calculator" data-preset="garage,9.5,11,20">Load the one-car garage</a></div>
+</article></div>
+</section>
+
+<!-- GUIDE: UNDER 3000 -->
+<section class="view" id="v-under-3000">
+<div class="band top"><div class="in">
+<p class="crumb"><a href="#guides">Guides</a></p>
+<h1>Golf simulator under $3,000</h1>
+<p class="meta">Updated December 2026</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p class="disc">This page contains affiliate links. If you buy through them, this site may earn a commission at no extra cost to you. <a href="#disclosure">Disclosure</a>.</p>
+<p class="ans">$3,000 buys a real simulator: an entry launch monitor around $500 to $1,200, a compact enclosure with an impact screen, a hitting mat and a short-throw projector. Under about $1,000, skip the screen and hit into a net while the app shows the shot on a tablet.</p>
+
+<h2>Where the money goes</h2>
+<p>Two example builds, using starting prices from retailer listings in December 2026. Totals are estimates before tax, shipping and software.</p>
+<h3>Net build, about $950</h3>
+<div class="rows">
+<div class="r"><span>Rapsodo MLM2PRO</span><div class="b"><i class="y" style="width:18.3%"></i></div><em>$550</em></div>
+<div class="r"><span>Net and mat</span><div class="b"><i style="width:13.3%"></i></div><em>$400</em></div>
+</div>
+<h3>Screen build, about $2,900</h3>
+<div class="rows">
+<div class="r"><span>Square Golf</span><div class="b"><i class="y" style="width:23.3%"></i></div><em>$700</em></div>
+<div class="r"><span>Compact enclosure</span><div class="b"><i style="width:43.3%"></i></div><em>$1,300</em></div>
+<div class="r"><span>Projector</span><div class="b"><i style="width:20%"></i></div><em>$600</em></div>
+<div class="r"><span>Hitting mat</span><div class="b"><i style="width:10%"></i></div><em>$300</em></div>
+</div>
+<p class="meta">Bars run from $0 to $3,000.</p>
+
+<h2>Launch monitors under $1,200</h2>
+<div class="picks" id="picks3000"></div>
+<p>Radar units cost the least but need the most depth: about 21 ft for the Garmin Approach R10 and 14′ 6″ for the Rapsodo MLM2PRO. Camera units such as Square Golf and SkyTrak+ work from about 10 ft, which suits spare rooms and basements.</p>
+
+<h2>Costs people miss</h2>
+<ul>
+<li><b>Software.</b> Many launch monitors need a yearly subscription for full course play. Check the maker’s current plans before you buy.</li>
+<li><b>Projector mount and cables.</b> A ceiling mount, a long HDMI cable and a power run add up.</li>
+<li><b>Flooring.</b> A foam pad under the mat protects the floor and cuts noise.</li>
+<li><b>A computer or tablet.</b> Some simulator software needs a Windows PC with a decent graphics card.</li>
+</ul>
+
+<div class="callout"><p><b>Set a budget in the calculator.</b> Filter launch monitors to under $3,000 and see which ones fit your depth.</p><a class="btn" href="#calculator" data-budget="3000">Open with a $3,000 budget</a></div>
+</article></div>
+</section>
+
+<!-- GUIDE: RADAR VS CAMERA -->
+<section class="view" id="v-radar-vs-camera">
+<div class="band top"><div class="in">
+<p class="crumb"><a href="#guides">Guides</a></p>
+<h1>Radar or camera launch monitor for indoors?</h1>
+<p class="meta">Updated December 2026</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p class="disc">This page contains affiliate links. If you buy through them, this site may earn a commission at no extra cost to you. <a href="#disclosure">Disclosure</a>.</p>
+<p class="ans">For most rooms under about 16 ft deep, choose a camera unit: it sits beside the ball and works from about 10 ft. Radar costs less and is better outdoors, but it sits behind you and needs 16 to 21 ft of depth indoors.</p>
+
+<table class="stack"><thead><tr><th></th><th>Camera</th><th>Radar</th><th>Overhead camera</th></tr></thead><tbody>
+<tr><td>Where it sits</td><td>Beside the ball</td><td>Behind the golfer</td><td>On the ceiling</td></tr>
+<tr><td>Depth needed</td><td>About 10 ft</td><td>16 to 21 ft</td><td>About 14 ft</td></tr>
+<tr><td>Ceiling needed</td><td>Any that fits the swing</td><td>Any that fits the swing</td><td>About 9′ 6″ to mount</td></tr>
+<tr><td>Lefties and righties</td><td>Unit moves to the other side</td><td>Stays put</td><td>Stays put</td></tr>
+<tr><td>Outdoors</td><td>Works</td><td>Best</td><td>No</td></tr>
+<tr><td>Starting price</td><td>About $700</td><td>About $500</td><td>About $6,000</td></tr>
+</tbody></table>
+<p class="meta">Prices are starting prices from retailer listings checked in December 2026.</p>
+
+<h2>Why radar needs depth</h2>
+<p>A radar unit measures the ball in flight. Indoors the ball hits the screen almost at once, so the unit needs enough run between the ball and the screen, and it sits several feet behind the golfer. That is why a radar unit that is excellent on a range can read poorly in a short room.</p>
+
+<h2>Why camera units fit small rooms</h2>
+<p>A camera unit photographs the ball at impact and works out spin and launch from the images. It does not need to see the ball fly, so the screen can be close. The trade-off is that it sits on the golfer’s facing side, so it moves when a left-handed golfer plays.</p>
+
+<h2>Picks by type</h2>
+<div class="picks" id="picksType"></div>
+
+<div class="callout"><p><b>See which type fits your depth.</b> The calculator marks each launch monitor as a fit or a near miss for your room.</p><a class="btn" href="#calculator">Open the calculator</a></div>
+</article></div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+<div class="band top"><div class="in">
+<h1>About Room to Swing</h1>
+<p class="lede">An independent planner for people putting a golf simulator in a garage, basement or spare room.</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p>Most golf simulator advice comes from the shops that sell them. Room to Swing starts from the other end: your room. Enter its size, and the calculator works out whether a full swing fits, then shows which launch monitors, screens and enclosures suit it.</p>
+<h2>How the calculator decides</h2>
+<p>The sizing rules come from published space guides by simulator retailers and the makers’ own requirements, cross-checked against each other. They are rules of thumb, not guarantees, so the site always says to confirm with the maker before buying.</p>
+<h2>How the site is paid for</h2>
+<p>Some product links are affiliate links. If you buy through them, the retailer pays this site a small commission at no extra cost to you. No brand pays to be listed or to be marked as a fit. <a href="#disclosure">Full disclosure</a>.</p>
+<h2>Who runs it</h2>
+<p class="draft">Before launch: add your name, why you started the site, and a photo or description of your own setup. Affiliate reviewers look for a real person behind the site.</p>
+<h2>Send your build</h2>
+<p>Built a simulator at home? Send your room size, the gear you chose and what you would do differently. Real builds make the guides better for everyone. <a href="#contact">Get in touch</a>.</p>
+</article></div>
+</section>
+
+<!-- CONTACT -->
+<section class="view" id="v-contact">
+<div class="band top"><div class="in">
+<h1>Contact</h1>
+<p class="lede">Questions about your room, corrections to a guide, or a home build to share.</p>
+</div></div>
+<div class="band"><div class="in doc">
+<p>Email: <b>hello@</b> followed by the site’s domain, once the domain is chosen.</p>
+<p class="draft">Before launch: replace this line with the real address, and connect the form below to the host’s form service.</p>
+<form class="cform" id="cform">
+<label class="f"><span>Your name</span><input id="cname" autocomplete="name"></label>
+<label class="f"><span>Email</span><input id="cemail" type="email" autocomplete="email"></label>
+<label class="f"><span>Message</span><textarea id="cbody"></textarea></label>
+<button type="submit">Send message</button>
+<p id="cmsg" aria-live="polite"></p>
+</form>
+</div></div>
+</section>
+
+<!-- PRIVACY -->
+<section class="view" id="v-privacy">
+<div class="band top"><div class="in">
+<h1>Privacy policy</h1>
+<p class="meta">Effective December 18, 2026</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p>This policy explains what Room to Swing collects when you use the site and what happens to it.</p>
+<h2>Calculator inputs</h2>
+<p>The room fit calculator saves your last measurements in your own browser’s local storage so they are there next time. They are not sent to this site. Clear your browser’s site data to remove them.</p>
+<h2>Affiliate links and cookies</h2>
+<p>When you click a product link, the retailer or its affiliate network (such as AvantLink, CJ, Awin or Amazon) may set a cookie that records the visit, so the site can be credited if you buy. Those companies’ own privacy policies cover that data.</p>
+<h2>Messages you send</h2>
+<p>If you use the contact form or email the site, your name, email address and message are used only to reply, and are not sold or shared.</p>
+<h2>Analytics and advertising</h2>
+<p>The site does not currently use analytics or advertising cookies. If that changes, this policy will be updated first, and a cookie notice will be added where the law requires one.</p>
+<h2>Email list</h2>
+<p>If you join the email list in future, your address is used only to send the emails you signed up for, and every email has an unsubscribe link.</p>
+<h2>Children</h2>
+<p>The site is not aimed at children under 13 and does not knowingly collect their information.</p>
+<h2>Contact</h2>
+<p>Questions about this policy: see the <a href="#contact">contact page</a>.</p>
+<p class="draft">Before launch: have this reviewed for the places you operate (for example, the EU, UK or California) and add your business name and address.</p>
+</article></div>
+</section>
+
+<!-- DISCLOSURE -->
+<section class="view" id="v-disclosure">
+<div class="band top"><div class="in">
+<h1>Affiliate disclosure</h1>
+<p class="meta">Effective December 18, 2026</p>
+</div></div>
+<div class="band"><article class="in doc">
+<p class="ans">Some links on Room to Swing are affiliate links. If you click one and buy something, this site may earn a commission from the retailer. It costs you nothing extra.</p>
+<h2>Which links</h2>
+<p>Buttons such as “Check price” and “See options”, and product links in the guides, may be affiliate links. They are marked with rel="sponsored" in the page code, and every page with them carries a short notice near the top.</p>
+<h2>How it affects recommendations</h2>
+<p>It does not. The calculator decides whether a product fits from its published space needs and your measurements. Commission rates are never part of that decision, and no brand pays to be listed.</p>
+<h2>Programs this site may join</h2>
+<p>Room to Swing may take part in affiliate programs run by golf simulator retailers and makers, and by networks such as AvantLink, CJ Affiliate and Awin.</p>
+<p>As an Amazon Associate I earn from qualifying purchases.</p>
+<p class="draft">Before launch: keep the Amazon line only once you are accepted into Amazon Associates, and list the programs you actually join.</p>
+</article></div>
+</section>
+</main>
+
+<footer class="band foot2">
+<div class="in">
+<div class="cols">
+<div><h3>Plan</h3><a href="#calculator">Room fit calculator</a><a href="#space-needed">How much space you need</a><a href="#radar-vs-camera">Radar or camera</a></div>
+<div><h3>By space and budget</h3><a href="#low-ceiling">8 ft ceiling</a><a href="#one-car-garage">One-car garage</a><a href="#under-3000">Under $3,000</a></div>
+<div><h3>Site</h3><a href="#about">About</a><a href="#contact">Contact</a><a href="#privacy">Privacy policy</a><a href="#disclosure">Affiliate disclosure</a></div>
+</div>
+<p class="fine">Room to Swing is independent and not affiliated with any brand named on this site. Some links are affiliate links that may earn a commission at no extra cost to you. Space figures and prices are from retailer listings checked in December 2026 and change often, so confirm with the maker before buying.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AFF=id=>'https://example.com/go/'+id+'?ref=placeholder';
+
+// type: radar (behind ball), camera (beside ball), overhead (ceiling)
+const LMS=[
+{id:'garmin-r10',n:'Garmin Approach R10',t:'radar',d:21,p:499.99,note:'Lightest radar, best with a deep garage or outdoors'},
+{id:'mlm2pro',n:'Rapsodo MLM2PRO',t:'radar',d:14.5,p:549.99,note:'Radar plus camera, needs less run than most radars'},
+{id:'sc4pro',n:'Swing Caddie SC4 Pro',t:'radar',d:18,p:599.99,note:'Budget radar with built-in screen'},
+{id:'squaregolf',n:'Square Golf',t:'camera',d:10,p:699.99,note:'Cheapest camera unit, fits short rooms'},
+{id:'mevo-gen2',n:'FlightScope Mevo Gen2',t:'radar',d:21,p:1149,note:'Strong outdoor numbers, needs long run indoors'},
+{id:'skytrak-plus',n:'SkyTrak+',t:'camera',d:10,p:1195,note:'Popular first simulator, camera plus radar'},
+{id:'eye-mini-lite',n:'Uneekor EYE MINI LITE',t:'camera',d:10,p:1999,note:'Compact camera unit'},
+{id:'launch-pro',n:'Bushnell Launch Pro',t:'camera',d:10,p:2495,note:'GC3 camera tech, subscription based'},
+{id:'full-swing-kit',n:'Full Swing KIT',t:'radar',d:18,p:3999,note:'Premium radar with display'},
+{id:'gc3',n:'Foresight GC3',t:'camera',d:10,p:3999,note:'Club and ball data, very accurate indoors'},
+{id:'garmin-r50',n:'Garmin Approach R50',t:'camera',d:10,p:4499.99,note:'All-in-one with built-in sim software'},
+{id:'eye-xo',n:'Uneekor EYE XO',t:'overhead',d:14,p:5999,note:'Ceiling mount, nothing on the floor'},
+{id:'gcquad',n:'Foresight GCQuad',t:'camera',d:10,p:9999,note:'Tour-level accuracy'}
+];
+const OVERHEAD_MIN=9.5; // approximate ceiling a ceiling-mount unit needs
+
+const ENCS=[
+{id:'net',n:'Hitting net and mat',w:7,c:8,dd:8,p:'$150 to $600',full:false,txt:'Practice net with a mat. Works with any launch monitor and the phone app.'},
+{id:'compact-enc',n:'Compact enclosure, about 8 ft wide',w:10,c:9,dd:10,p:'$1,000 to $2,000',full:true,txt:'Impact screen plus side netting for tight rooms. Tee sits off centre for one hand.'},
+{id:'enc-10',n:'10 ft enclosure with impact screen',w:12,c:9.5,dd:12,p:'$1,500 to $3,000',full:true,txt:'The common home size. Fits a 16:10 projected image at a comfortable size.'},
+{id:'enc-12',n:'12 ft wide enclosure',w:14,c:10,dd:13,p:'$2,500 to $4,500',full:true,txt:'Room to centre the tee for lefties and righties, and for guests to watch.'},
+{id:'diy',n:'Wall-to-wall screen kit',w:15,c:10,dd:14,p:'$1,200 to $3,500',full:true,txt:'Custom-cut screen with frame and side curtains for wide rooms.'}
+];
+
+const SPACE={
+garage:{low:'Lowest door track, opener or beam in the swing area',tips:[
+['Measure under the door tracks','The roll-up door and its opener often hang lower than the ceiling. Measure to the lowest point where the club swings.'],
+['Plan for winter and summer','An uninsulated garage gets cold and hot. Impact screens and electronics like 40 to 95 °F.'],
+['Keep the car or not','A one-car bay can hold a setup if the car parks outside. A screen on a retractable frame lets both share the space.']]},
+room:{low:'Lowest light fixture or fan in the swing area',tips:[
+['Take down the ceiling fan','Fans and hanging lights sit right in the swing arc. Swap for flush lights.'],
+['Protect the floor and the neighbours','A thick hitting mat over a foam pad cuts noise and protects the floor.'],
+['Check the door swing','The golfer stands near the back wall, so a door that opens in can clip the club.']]},
+basement:{low:'Lowest beam, duct or pipe in the swing area',tips:[
+['Measure under ducts and beams','Basements lose height to ducts and soffits. The lowest one in the swing arc sets your real ceiling.'],
+['Consider a recessed ceiling','Raising a section of drywall between joists can gain 6 to 10 inches where the club passes.'],
+['Watch for posts','Support posts cannot move. Keep the swing circle at least 2 ft clear of them.']]},
+outdoor:{low:'Lowest beam or roof in the swing area',tips:[
+['Radar loves open space','Radar units track real ball flight outdoors, so they shine on a patio or a range.'],
+['Bring it in after','Sun, rain and dew wear out screens and electronics. Choose a net and mat you can store.'],
+['Mind the bright sun','Projected images wash out in daylight. Use the app on a tablet, or play after dusk.']]}
+};
+
+let unit='ft';
+const toFt=v=>unit==='m'?v*3.28084:v;
+const fromFt=v=>unit==='m'?v/3.28084:v;
+const fmt=ft=>{if(unit==='m')return (ft/3.28084).toFixed(2)+' m';const t=Math.round(ft*12),f=Math.floor(t/12),i=t%12;return i?f+'\u2032 '+i+'\u2033':f+' ft'};
+const money=p=>'$'+p.toLocaleString('en-US',{minimumFractionDigits:p%1?2:0,maximumFractionDigits:2});
+
+// golfer heights 5'0" to 6'8"
+$('ht').innerHTML=Array.from({length:21},(_,k)=>{const i=60+k;return `<option value="${i}"${i===70?' selected':''}>${Math.floor(i/12)}\u2032 ${i%12}\u2033</option>`}).join('');
+
+function read(){
+const space=document.querySelector('input[name=space]:checked').value;
+const n=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?toFt(v):null};
+const outdoor=space==='outdoor',open=outdoor&&$('sky').value==='open';
+let ceil=open?null:n('ceil');const low=n('low');
+if(!open&&low&&(!ceil||low<ceil))ceil=low;
+return {space,outdoor,open,ceil,w:n('wid'),d:n('dep'),h:+$('ht').value,hand:$('hand').value};
+}
+
+function needs(s){
+const drv=Math.max(9,(s.h+40)/12),drvIdeal=Math.max(10,(s.h+46)/12),iron=Math.max(8.5,(s.h+30)/12);
+const wMin=s.hand==='b'?12:10,wIdeal=s.hand==='b'?14:12;
+return {drv,drvIdeal,iron,wMin,wIdeal,dMin:10,dIdeal:16};
+}
+
+function lmFit(m,s,N){
+const why=[];
+if(s.d==null)why.push('enter depth');else if(s.d<m.d)why.push('needs '+fmt(m.d-s.d)+' more depth');
+if(m.t==='overhead'){if(s.open)why.push('needs a ceiling to mount on');else if(s.ceil!=null&&s.ceil<OVERHEAD_MIN)why.push('needs about '+fmt(OVERHEAD_MIN)+' ceiling to mount');}
+if(s.w!=null&&s.w<N.wMin-1.5)why.push('room too narrow for a full swing');
+return why;
+}
+
+function render(){
+const s=read(),N=needs(s);
+const ceilOk=s.open||s.ceil==null?null:s.ceil>=N.drv,ironOk=s.open||(s.ceil!=null&&s.ceil>=N.iron);
+const wOk=s.w!=null&&s.w>=N.wMin,dOk=s.d!=null&&s.d>=N.dMin;
+// verdict
+const V=$('verdict');V.className='verdict';
+let t,p;
+if(s.w==null||s.d==null||(!s.open&&s.ceil==null)){t='Enter your room';p='Add the ceiling, width and depth to see what fits.'}
+else if((s.open||ceilOk)&&wOk&&dOk){t='A full simulator fits';p=s.hand==='b'?'Drivers fit, and the room is wide enough to centre the tee for lefties and righties.':'Drivers fit. Pick a launch monitor below that matches your depth.'}
+else if(!s.open&&!ceilOk&&ironOk&&wOk&&dOk){t='Irons and wedges fit, driver is tight';V.classList.add('mid');p='A '+fmt(s.ceil)+' ceiling is below the '+fmt(N.drv)+' a driver needs for this golfer. Many people hit irons only or swing flatter.'}
+else if(s.w>=7&&s.d>=8&&(s.open||s.ceil>=8)){t='Room for a net, not a full simulator';V.classList.add('mid');p='A hitting net and mat fit. '+(!dOk?'Short of the 10 ft depth a screen setup needs.':!wOk?'Short of the '+fmt(N.wMin)+' width a full swing needs.':'The ceiling is too low for full swings.')}
+else{t='Too tight for full swings';V.classList.add('bad');p='Consider a putting green or a chipping net here, or measure another space.'}
+$('vt').textContent=t;$('vp').textContent=p;
+
+// checks
+const rows=[];
+const bar=(val,min,ideal,max)=>{const pc=v=>Math.max(0,Math.min(100,v/max*100));const col=val>=ideal?'var(--ok)':val>=min?'var(--warn)':'var(--bad)';return {pc:pc(val),min:pc(min),col}};
+const mk=(title,val,min,ideal,msg)=>{const max=Math.max(val||0,ideal)*1.15;const b=bar(val||0,min,ideal,max);const col=val==null?'var(--line)':b.col;return `<div class="chk"><h3><span class="dot" style="background:${col}"></span>${title}</h3><div class="bar" aria-hidden="true"><i style="width:${b.pc}%;background:${col}"></i><u style="left:calc(${b.min}% - 1px)"></u></div><p>${msg}</p></div>`};
+if(s.open)rows.push(`<div class="chk"><h3><span class="dot" style="background:var(--ok)"></span>Ceiling</h3><div class="bar"><i style="width:100%;background:var(--ok)"></i></div><p>Open sky, so any swing fits overhead.</p></div>`);
+else rows.push(mk('Ceiling',s.ceil,N.drv,N.drvIdeal,s.ceil==null?'Enter the ceiling height.':`You have ${fmt(s.ceil)}. A ${fmt(s.h/12)} golfer needs about ${fmt(N.drv)} for a driver and ${fmt(N.drvIdeal)} to swing freely. Irons need about ${fmt(N.iron)}.`));
+rows.push(mk('Width',s.w,N.wMin,N.wIdeal,s.w==null?'Enter the width.':(s.hand==='b'?`You have ${fmt(s.w)}. Lefties and righties sharing a centred tee need ${fmt(N.wMin)}, and ${fmt(N.wIdeal)} is comfortable.`:`You have ${fmt(s.w)}. One-handed play needs ${fmt(N.wMin)} with the tee off centre, and ${fmt(N.wIdeal)} lets it sit in the middle.`)));
+rows.push(mk('Depth',s.d,N.dMin,N.dIdeal,s.d==null?'Enter the depth.':`You have ${fmt(s.d)}. Camera units work from ${fmt(10)}. Most radar units want ${fmt(16)} to ${fmt(21)} because they sit behind you and need ball flight.`));
+const lefty=s.hand!=='r';
+if(lefty){const bOk=s.w!=null&&s.w>=12;rows.push(`<div class="chk"><h3><span class="dot" style="background:${bOk?'var(--ok)':'var(--warn)'}"></span>Left-handed</h3><div class="bar"><i style="width:${bOk?100:55}%;background:${bOk?'var(--ok)':'var(--warn)'}"></i></div><p>${s.hand==='l'?'Mirror the layout so the open side is on your right. Side-mounted camera units go on the golfer\u2019s facing side, which flips for lefties.':bOk?'Wide enough to swap. Camera units beside the ball move each time hands change; radar and overhead units stay put.':'Tight to share. The tee would move off centre each time, and side-mounted cameras move too.'}</p></div>`)}
+$('checks').innerHTML=rows.join('');
+
+// launch monitors
+const bud=+$('bud').value,all=$('show').value==='all';
+const list=LMS.filter(m=>!bud||m.p<bud).map(m=>({m,why:lmFit(m,s,N)})).sort((a,b)=>(a.why.length>0)-(b.why.length>0)||a.m.p-b.m.p);
+const shown=list.filter(x=>all||!x.why.length);
+const place={radar:'Sits behind the ball',camera:'Sits beside the ball',overhead:'Mounts on the ceiling'};
+$('lms').innerHTML=shown.length?shown.map(({m,why})=>{
+const both=m.t!=='camera';
+const tags=[`<span class="tag">${m.t==='radar'?'Radar':m.t==='camera'?'Camera':'Overhead camera'}</span>`,`<span class="tag">Needs ${fmt(m.d)} deep</span>`];
+if(lefty&&both)tags.push('<span class="tag good">No moving for lefties</span>');
+if(s.outdoor&&m.t==='radar')tags.push('<span class="tag good">Great outdoors</span>');
+return `<article class="card${why.length?' no':''}"><h3>${m.n}</h3><div class="price">from ${money(m.p)}</div><div class="tags">${tags.join('')}</div><ul><li>${place[m.t]}</li><li>${m.note}</li></ul>${why.length?`<div class="why">Won\u2019t fit: ${why.join(', ')}</div>`:''}<a class="btn" href="${AFF(m.id)}" rel="sponsored noopener">Check price</a></article>`}).join(''):`<p class="empty">Nothing fits at this size${bud?' and budget':''}. Try “Also near misses” to see how close each one is.</p>`;
+lastRows=list.map(({m,why})=>({Model:m.n,Type:m.t,'Min depth':fmt(m.d),'From price':money(m.p),Fits:why.length?'No: '+why.join(', '):'Yes',Link:AFF(m.id)}));
+
+// enclosures
+$('encs').innerHTML=ENCS.map(e=>{
+const why=[];
+if(s.w!=null&&s.w<e.w)why.push('needs '+fmt(e.w)+' wide');
+if(!s.open&&s.ceil!=null&&s.ceil<e.c)why.push('needs '+fmt(e.c)+' ceiling');
+if(s.d!=null&&s.d<e.dd)why.push('needs '+fmt(e.dd)+' deep');
+if(s.outdoor&&e.id==='diy')why.push('indoor only');
+return {e,why};
+}).sort((a,b)=>(a.why.length>0)-(b.why.length>0)).map(({e,why})=>`<article class="card${why.length?' no':''}"><h3>${e.n}</h3><div class="price" style="font-size:20px">${e.p}</div><ul><li>${e.txt}</li><li>Room from ${fmt(e.w)} wide, ${fmt(e.c)} high, ${fmt(e.dd)} deep</li></ul>${why.length?`<div class="why">Won\u2019t fit: ${why.join(', ')}</div>`:''}<a class="btn" href="${AFF(e.id)}" rel="sponsored noopener">See options</a></article>`).join('');
+
+// tips + labels
+const S=SPACE[s.space];
+$('lowLbl').firstChild.textContent=S.low+' ';
+$('tipsH').textContent='Before you buy for a '+({garage:'garage',room:'spare room',basement:'basement',outdoor:'outdoor space'})[s.space];
+$('tips').innerHTML=S.tips.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+$('skyWrap').classList.toggle('hide',!s.outdoor);
+$('ceilWrap').classList.toggle('hide',s.open);
+$('lowWrap').classList.toggle('hide',s.open);
+
+drawPlan(s,N,list.find(x=>!x.why.length)?.m);
+drawSide(s,N);
+save();
+}
+let lastRows=[];
+addEventListener('claude:export',e=>e.detail.setRows('#lms',lastRows));
+
+const ns='http://www.w3.org/2000/svg';
+function drawPlan(s,N,lm){
+const svg=$('plan');const W=Math.max(240,svg.clientWidth||400);
+const w=s.w||12,d=s.d||18;
+const pad=24,scale=Math.min((W-pad*2)/w,300/d),rw=w*scale,rd=d*scale,H=rd+pad*2;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const x0=(W-rw)/2,y0=pad;
+const ballY=y0+Math.min(11,Math.max(d*0.55,d-5))*scale;
+const off=s.hand==='b'||w>=12?0:(s.hand==='l'?-1:1)*Math.min(1.2,(w-8)/2);
+const bx=x0+rw/2+off*scale;
+const gx=bx+(s.hand==='l'?1:-1)*1.6*scale;
+const swing=5*scale;
+const enc=s.outdoor?Math.min(w-1,9):Math.min(w-1.5,w>=14?12:w>=12?10:8);
+const ex=x0+rw/2-enc*scale/2;
+let mon='';
+if(lm){if(lm.t==='radar'){const my=Math.min(y0+rd-6,ballY+7*scale);mon=`<rect x="${bx-7}" y="${my-5}" width="14" height="10" rx="2" fill="var(--flag)"/><text x="${bx+12}" y="${my+4}" font-size="12" fill="currentColor">${lm.n.split(' ').slice(-1)[0]} (radar)</text>`}
+else if(lm.t==='camera'){const mx=bx+(s.hand==='l'?-1:1)*2.2*scale;mon=`<rect x="${mx-6}" y="${ballY-7}" width="12" height="14" rx="2" fill="var(--flag)"/><text x="${mx+(s.hand==='l'?-10:10)}" y="${ballY+22}" font-size="12" text-anchor="${s.hand==='l'?'end':'start'}" fill="currentColor">Camera unit</text>`}
+else mon=`<circle cx="${bx}" cy="${ballY-1.5*scale}" r="6" fill="var(--flag)"/>`;}
+const ok=(s.w||0)>=N.wMin&&(s.d||0)>=N.dMin;
+svg.innerHTML=`
+<rect x="${x0}" y="${y0}" width="${rw}" height="${rd}" fill="rgba(255,255,255,.05)" stroke="currentColor" stroke-width="2" rx="2"/>
+<rect x="${ex}" y="${y0+6}" width="${enc*scale}" height="6" fill="#fff" opacity=".9"/>
+<text x="${x0+rw/2}" y="${y0+28}" font-size="12" text-anchor="middle" fill="currentColor">Screen</text>
+<rect x="${ex}" y="${y0+12}" width="${enc*scale}" height="${Math.max(0,ballY-y0-12+3*scale)}" fill="#3fa565" opacity=".35"/>
+<circle cx="${gx}" cy="${ballY}" r="${swing}" fill="none" stroke="${ok?'var(--flag)':'#ff8a73'}" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="${bx}" cy="${ballY}" r="4" fill="#fff"/>
+<circle cx="${gx}" cy="${ballY}" r="${Math.max(5,0.7*scale)}" fill="currentColor" opacity=".85"/>
+${mon}
+<text x="${x0+rw/2}" y="${y0+rd+17}" font-size="12" text-anchor="middle" fill="currentColor">${fmt(w)} wide</text>
+<text x="${x0-6}" y="${y0+rd/2}" font-size="12" text-anchor="middle" fill="currentColor" transform="rotate(-90 ${x0-8} ${y0+rd/2})">${fmt(d)} deep</text>`;
+}
+function drawSide(s,N){
+const svg=$('side');const W=Math.max(180,svg.clientWidth||260);
+const ceil=s.open?13:(s.ceil||10),top=Math.max(ceil,N.drvIdeal)+0.6;
+const H=300,pad=18,sc=(H-pad*2)/top,base=H-pad;
+const gx=W*0.45,hh=s.h/12*sc,head=hh*0.07;
+const arcTop=base-N.drv*sc,cy=base-hh*0.55,r=cy-arcTop;
+const ok=s.open||ceil>=N.drv;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+svg.innerHTML=`
+<rect x="0" y="${base}" width="${W}" height="${pad}" fill="#3fa565" opacity=".6"/>
+${s.open?`<text x="${W-8}" y="${pad+8}" font-size="12" text-anchor="end" fill="currentColor">Open sky</text>`:`<line x1="0" x2="${W}" y1="${base-ceil*sc}" y2="${base-ceil*sc}" stroke="currentColor" stroke-width="3"/><text x="${W-6}" y="${base-ceil*sc-6}" font-size="12" text-anchor="end" fill="currentColor">Ceiling ${fmt(ceil)}</text>`}
+<path d="M ${gx-r*0.95} ${cy+r*0.3} A ${r} ${r} 0 1 1 ${gx+r*0.95} ${cy+r*0.3}" fill="none" stroke="${ok?'var(--flag)':'#ff8a73'}" stroke-width="2.5" stroke-dasharray="6 5"/>
+<circle cx="${gx}" cy="${base-hh+head}" r="${head}" fill="currentColor"/>
+<path d="M ${gx} ${base-hh+head*2} L ${gx} ${base-hh*0.47} M ${gx} ${base-hh*0.47} L ${gx-hh*0.12} ${base} M ${gx} ${base-hh*0.47} L ${gx+hh*0.12} ${base} M ${gx} ${base-hh*0.78} L ${gx-hh*0.18} ${base-hh*0.92}" stroke="currentColor" stroke-width="${Math.max(3,hh*0.05)}" stroke-linecap="round" fill="none"/>
+<line x1="${gx-hh*0.18}" y1="${base-hh*0.92}" x2="${gx-hh*0.05}" y2="${arcTop}" stroke="currentColor" stroke-width="2"/>
+<text x="8" y="${arcTop-6}" font-size="12" fill="currentColor">Club peak ${fmt(N.drv)}</text>`;
+}
+
+// units
+function setUnit(u){if(u===unit)return;const ids=['ceil','wid','dep','low'],ft={};ids.forEach(id=>{const v=parseFloat($(id).value);ft[id]=isFinite(v)?toFt(v):null});unit=u;ids.forEach(id=>{if(ft[id]!=null)$(id).value=+fromFt(ft[id]).toFixed(u==='m'?2:1)});
+document.querySelectorAll('.u').forEach(e=>e.textContent=u);$('u-ft').setAttribute('aria-pressed',u==='ft');$('u-m').setAttribute('aria-pressed',u==='m');render()}
+$('u-ft').addEventListener('click',()=>setUnit('ft'));$('u-m').addEventListener('click',()=>setUnit('m'));
+
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const [sp,c,w,d]=b.dataset.p.split(',');
+$({garage:'sp-garage',room:'sp-room',basement:'sp-base',outdoor:'sp-out'}[sp]).checked=true;
+$('ceil').value=+fromFt(+c).toFixed(unit==='m'?2:1);$('wid').value=+fromFt(+w).toFixed(unit==='m'?2:1);$('dep').value=+fromFt(+d).toFixed(unit==='m'?2:1);$('low').value='';render()}));
+
+$('f').addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('input',render);document.addEventListener('change',render);
+
+// remember inputs in this browser
+const KEY='golf-room-fit-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({unit,space:document.querySelector('input[name=space]:checked').id,sky:$('sky').value,ceil:$('ceil').value,wid:$('wid').value,dep:$('dep').value,low:$('low').value,ht:$('ht').value,hand:$('hand').value,bud:$('bud').value,show:$('show').value}))}catch(e){}}
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){unit=v.unit==='m'?'m':'ft';document.querySelectorAll('.u').forEach(e=>e.textContent=unit);$('u-ft').setAttribute('aria-pressed',unit==='ft');$('u-m').setAttribute('aria-pressed',unit==='m');if($(v.space))$(v.space).checked=true;['sky','ceil','wid','dep','low','ht','hand','bud','show'].forEach(k=>{if(v[k]!=null)$(k).value=v[k]})}}catch(e){}
+
+const ro=new ResizeObserver(()=>{const s=read(),N=needs(s);drawPlan(s,N,LMS.find(m=>!lmFit(m,s,N).length));drawSide(s,N)});
+ro.observe($('plan'));
+render();
+
+// ---- site shell: pages on the hash, guide cards, product picks ----
+const GUIDES=[
+['space-needed','Start here','How much space do you need for a golf simulator?','Ceiling, width and depth by golfer height, handedness and launch monitor type.'],
+['low-ceiling','By space','Golf simulator for an 8 ft ceiling','What fits under a low ceiling, and five ways to gain inches.'],
+['one-car-garage','By space','Golf simulator in a one-car garage','Door tracks, sharing the bay with a car, and the units that fit 20 ft.'],
+['under-3000','By budget','Golf simulator under $3,000','Two example builds, launch monitors under $1,200, and costs people miss.'],
+['radar-vs-camera','Launch monitors','Radar or camera launch monitor for indoors?','Which type fits your depth, ceiling and left-handed golfers.']
+];
+const gcard=([id,k,t,d])=>`<a class="gcard" href="#${id}"><small>${k}</small><h3>${t}</h3><p>${d}</p></a>`;
+$('homeGuides').innerHTML=GUIDES.map(gcard).join('');
+$('allGuides').innerHTML=GUIDES.map(gcard).join('');
+const pick=id=>{const m=LMS.find(x=>x.id===id);return `<article class="card"><h3>${m.n}</h3><div class="price" style="font-size:22px">from ${money(m.p)}</div><ul><li>${m.t==='radar'?'Radar, behind the golfer':m.t==='camera'?'Camera, beside the ball':'Overhead camera, on the ceiling'}</li><li>Needs about ${fmt(m.d)} deep</li><li>${m.note}</li></ul><a class="btn" href="${AFF(m.id)}" rel="sponsored noopener">Check price</a></article>`};
+const PICKS={picksLow:['squaregolf','skytrak-plus','eye-mini-lite','gc3'],picksGarage:['mlm2pro','sc4pro','squaregolf','skytrak-plus'],picks3000:['garmin-r10','mlm2pro','squaregolf','skytrak-plus'],picksType:['squaregolf','skytrak-plus','garmin-r10','mlm2pro','eye-xo']};
+for(const k in PICKS)$(k).innerHTML=PICKS[k].map(pick).join('');
+
+const NAMES={home:'Room to Swing: plan a home golf simulator',calculator:'Golf simulator room fit calculator',guides:'Home golf simulator guides',about:'About',contact:'Contact',privacy:'Privacy policy',disclosure:'Affiliate disclosure'};
+GUIDES.forEach(g=>NAMES[g[0]]=g[2]);
+function route(){
+let h=location.hash.slice(1);if(!$('v-'+h))h='home';
+document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+document.querySelectorAll('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===h||(a.dataset.nav==='guides'&&GUIDES.some(g=>g[0]===h))));
+document.querySelectorAll('[data-nav][aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
+document.title=NAMES[h]+(h==='home'?'':' | Room to Swing');
+if(h==='calculator')render();
+scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+document.querySelectorAll('[data-preset]').forEach(a=>a.addEventListener('click',()=>{const b=document.querySelector(`[data-p="${a.dataset.preset}"]`);setTimeout(()=>b&&b.click(),0)}));
+document.querySelectorAll('[data-budget]').forEach(a=>a.addEventListener('click',()=>{$('bud').value=a.dataset.budget;setTimeout(render,0)}));
+$('cform').addEventListener('submit',e=>{e.preventDefault();$('cmsg').textContent='This form is a preview. It will send once the site is on its own host, so your message has not been sent.'});
+route();
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
