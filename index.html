@@ -158,6 +158,11 @@ th{font-weight:600}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
 .top a.btn.o{color:var(--onG)}
 .gcard{background:var(--bg);border-color:var(--line)}
+.who{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+.who p:first-child{margin-top:0}
+.who figure{margin:0}.who img{width:100%;height:auto;border-radius:14px;display:block}
+.who figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.who{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -536,8 +541,12 @@ th{font-weight:600}
 <h2>How the site is paid for</h2>
 <p>Some product links are affiliate links. If you buy through them, the retailer pays this site a small commission at no extra cost to you. No brand pays to be listed or to be marked as a fit. <a href="#disclosure">Full disclosure</a>.</p>
 <h2>Who runs it</h2>
+<div class="who"><div>
 <p>I’m Eric Mies, a passionate golfer with young kids. Family life means fewer rounds than I used to play, so I’m always looking for ways to keep improving at home: a net in the garage, a mat, a launch monitor, and the endless measuring to see what will actually fit.</p>
 <p>Room to Swing is the planner I wanted when I started. It answers the first question everyone has, “will it fit?”, before you spend a dollar.</p>
+</div>
+<figure><img src="eric.jpg" width="900" height="1200" alt="Eric Mies lining up a putt on a green beside a pond, with the ocean behind"><figcaption>Eric, out on the course.</figcaption></figure>
+</div>
 <h2>Send your build</h2>
 <p>Built a simulator at home? Send your room size, the gear you chose and what you would do differently. Real builds make the guides better for everyone. <a href="#contact">Get in touch</a>.</p>
 </article></div>
