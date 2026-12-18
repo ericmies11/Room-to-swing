@@ -527,7 +527,7 @@ th{font-weight:600}
 <section class="view" id="v-about">
 <div class="band top"><div class="in">
 <h1>About Room to Swing</h1>
-<p class="lede">An independent planner for people putting a golf simulator in a garage, basement or spare room.</p>
+<p class="lede">An independent planner for people putting a golf simulator in a garage, basement or spare room, run by Eric Mies.</p>
 </div></div>
 <div class="band"><article class="in doc">
 <p>Most golf simulator advice comes from the shops that sell them. Room to Swing starts from the other end: your room. Enter its size, and the calculator works out whether a full swing fits, then shows which launch monitors, screens and enclosures suit it.</p>
@@ -536,7 +536,8 @@ th{font-weight:600}
 <h2>How the site is paid for</h2>
 <p>Some product links are affiliate links. If you buy through them, the retailer pays this site a small commission at no extra cost to you. No brand pays to be listed or to be marked as a fit. <a href="#disclosure">Full disclosure</a>.</p>
 <h2>Who runs it</h2>
-<p class="draft">Before launch: add your name, why you started the site, and a photo or description of your own setup. Affiliate reviewers look for a real person behind the site.</p>
+<p>I’m Eric Mies, a passionate golfer with young kids. Family life means fewer rounds than I used to play, so I’m always looking for ways to keep improving at home: a net in the garage, a mat, a launch monitor, and the endless measuring to see what will actually fit.</p>
+<p>Room to Swing is the planner I wanted when I started. It answers the first question everyone has, “will it fit?”, before you spend a dollar.</p>
 <h2>Send your build</h2>
 <p>Built a simulator at home? Send your room size, the gear you chose and what you would do differently. Real builds make the guides better for everyone. <a href="#contact">Get in touch</a>.</p>
 </article></div>
@@ -549,15 +550,8 @@ th{font-weight:600}
 <p class="lede">Questions about your room, corrections to a guide, or a home build to share.</p>
 </div></div>
 <div class="band"><div class="in doc">
-<p>Email: <b>hello@</b> followed by the site’s domain, once the domain is chosen.</p>
-<p class="draft">Before launch: replace this line with the real address, and connect the form below to the host’s form service.</p>
-<form class="cform" id="cform">
-<label class="f"><span>Your name</span><input id="cname" autocomplete="name"></label>
-<label class="f"><span>Email</span><input id="cemail" type="email" autocomplete="email"></label>
-<label class="f"><span>Message</span><textarea id="cbody"></textarea></label>
-<button type="submit">Send message</button>
-<p id="cmsg" aria-live="polite"></p>
-</form>
+<p>Email Eric at <a href="mailto:ericmies11@gmail.com">ericmies11@gmail.com</a>.</p>
+<p>For a question about your room, include the ceiling height, width and depth, the tallest golfer’s height, and whether lefties play. Sending in your own build? Add the gear you chose and what you would change.</p>
 </div></div>
 </section>
 
@@ -582,8 +576,7 @@ th{font-weight:600}
 <h2>Children</h2>
 <p>The site is not aimed at children under 13 and does not knowingly collect their information.</p>
 <h2>Contact</h2>
-<p>Questions about this policy: see the <a href="#contact">contact page</a>.</p>
-<p class="draft">Before launch: have this reviewed for the places you operate (for example, the EU, UK or California) and add your business name and address.</p>
+<p>Questions about this policy: email Eric Mies at <a href="mailto:ericmies11@gmail.com">ericmies11@gmail.com</a>.</p>
 </article></div>
 </section>
 
@@ -601,8 +594,6 @@ th{font-weight:600}
 <p>It does not. The calculator decides whether a product fits from its published space needs and your measurements. Commission rates are never part of that decision, and no brand pays to be listed.</p>
 <h2>Programs this site may join</h2>
 <p>Room to Swing may take part in affiliate programs run by golf simulator retailers and makers, and by networks such as AvantLink, CJ Affiliate and Awin.</p>
-<p>As an Amazon Associate I earn from qualifying purchases.</p>
-<p class="draft">Before launch: keep the Amazon line only once you are accepted into Amazon Associates, and list the programs you actually join.</p>
 </article></div>
 </section>
 </main>
@@ -864,7 +855,6 @@ scrollTo(0,0);
 addEventListener('hashchange',route);
 document.querySelectorAll('[data-preset]').forEach(a=>a.addEventListener('click',()=>{const b=document.querySelector(`[data-p="${a.dataset.preset}"]`);setTimeout(()=>b&&b.click(),0)}));
 document.querySelectorAll('[data-budget]').forEach(a=>a.addEventListener('click',()=>{$('bud').value=a.dataset.budget;setTimeout(render,0)}));
-$('cform').addEventListener('submit',e=>{e.preventDefault();$('cmsg').textContent='This form is a preview. It will send once the site is on its own host, so your message has not been sent.'});
 route();
 
 }
